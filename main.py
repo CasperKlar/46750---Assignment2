@@ -613,7 +613,7 @@ def main() -> None:
             all_results.append(collect_model_results(model, f"Model {name}", com))
 
         if all_results:
-            plot_hourly_imports_exports(all_results, save_dir)
+            plot_hourly_imports_exports(all_results, save_dir, com)
             plot_imports_vs_capacity(all_results, save_dir)
             print_summary_table(all_results, save_dir)
             plot_Q1_sensitivity_manual(RESULTS_DIR / args.community / args.day)

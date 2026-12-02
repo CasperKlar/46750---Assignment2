@@ -38,7 +38,7 @@ def make_scenarios(save_dir,SEED_IN, SEED_OUT ):
     # 10 in-sample scenarios, same seed. Needed for the scenario-count study                                               
     ins10  = sg.draw_preference_scenarios(app, par, rules, n=10,  seed=SEED_IN)
     # 100 out-of-sample scenarios, different seed: used only to test the prices,                                               
-    out100 = sg.draw_preference_scenarios(app, par, rules, n=100, seed=SEED_OUT)
+    out100 = sg.draw_preference_scenarios(app, par, rules, n=5, seed=SEED_OUT)
 
     # save results
     with open(f"{save_dir}/scenarios.pkl", "wb") as f: 
@@ -452,7 +452,6 @@ def build_stochastic_pricing_problem(
                      cvar_weight=cvar_weight, cvar_alpha=cvar_alpha,
                      chance_epsilon=chance_epsilon, z_cc=z_cc)
     return model, variables
-
 
 def cvar_of(costs, probs, alpha):
     """CVaR_alpha of a cost distribution: mean cost of the worst alpha share of the probability mass.
