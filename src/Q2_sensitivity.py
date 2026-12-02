@@ -1,4 +1,3 @@
-
 """Question 2: Grid capacity sensitivity analysis."""
 
 from pathlib import Path
@@ -20,9 +19,9 @@ CAP_MULTIPLIERS = [0.80, 0.90, 1.00, 1.10, 1.20]
 
 SAVE_DIR = (
     RESULTS_DIR
+    / "Q2"
     / COMMUNITY
     / DAY
-    / "Q2"
     / "sensitivity"
     / "grid_capacity"
 )

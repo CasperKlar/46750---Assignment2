@@ -579,7 +579,6 @@ def main() -> None:
     ic = com.contract.individual_capacity_limit_kW
     print("Individual caps in model I (kW), hour 0 / hour 11:",
           "  ".join(f"{cid} ({com.member(cid).archetype}) {ic[cid][0]:.2f}/{ic[cid][11]:.2f}" for cid in ("C1", "C1_PVB", "C4", "C4_PVB") if cid in com.member_ids))
-    (RESULTS_DIR / args.community).mkdir(parents=True, exist_ok=True)
     
     if args.demo:
         import runpy
@@ -616,7 +615,7 @@ def main() -> None:
             plot_hourly_imports_exports(all_results, save_dir, com)
             plot_imports_vs_capacity(all_results, save_dir)
             print_summary_table(all_results, save_dir)
-            plot_Q1_sensitivity_manual(RESULTS_DIR / args.community / args.day)
+            plot_Q1_sensitivity_manual(RESULTS_DIR / "Q1" / args.community / args.day)
             save_hourly_flows(all_results, save_dir)
 
             model_c = models.get("C")
@@ -633,7 +632,7 @@ def main() -> None:
 
             # difference plot, only once both beta runs exist
             if SENSITIVITY_Q1:
-                day_dir = RESULTS_DIR / args.community / args.day
+                day_dir = RESULTS_DIR / "Q1" / args.community / args.day
                 tag_a, tag_b = SENSITIVITY_Q1_BETA_PAIR
                 dir_a, dir_b = day_dir / tag_a, day_dir / tag_b
                 if (dir_a / "hourly_flows.csv").exists() and (dir_b / "hourly_flows.csv").exists():
@@ -645,7 +644,7 @@ def main() -> None:
 
     # Run all Question 2 variants
     if args.Q2_all:
-        q2_dir = RESULTS_DIR / args.community / args.day / "Q2"
+        q2_dir = RESULTS_DIR / "Q2" / args.community / args.day
 
         run_all_q2_scenarios(
             com,
@@ -773,7 +772,7 @@ def main() -> None:
 
     if args.Q3 == "evaluate_ev":
             print("\n--- Q3 step 1: test the DP0 prices on the scenarios ---")
-            q2_dir = RESULTS_DIR / args.community / args.day / "Q2"
+            q2_dir = RESULTS_DIR / "Q2" / args.community / args.day
             save_dir = RESULTS_DIR / "Q3" / args.community / args.day
 
             # The posted prices from Q2, model DP0 (baseline DP)
@@ -823,7 +822,7 @@ def main() -> None:
         model.Params.TimeLimit = 600
         model.Params.MIPGap = 1e-2
         model.Params.LogFile = str(save_dir / f"{tag}.log")
-        q2_x = pd.read_csv(RESULTS_DIR / args.community / args.day / "Q2" / "DPBB" / "hourly_results.csv")["price_DKK_per_kWh"].to_numpy()
+        q2_x = pd.read_csv(RESULTS_DIR / "Q2" / args.community / args.day / "DPBB" / "hourly_results.csv")["price_DKK_per_kWh"].to_numpy()
         warm_start(com, scen, model, q2_x)
         model.Params.MIPFocus = 1
         model.optimize()
@@ -875,7 +874,7 @@ def main() -> None:
         model.Params.TimeLimit = 600
         model.Params.MIPGap = 1e-2
         model.Params.LogFile = str(save_dir / f"Q3_N{args.N}_cc_{requirements}_eps{epsilon}.log")
-        q2_x = pd.read_csv(RESULTS_DIR / args.community / args.day / "Q2" / "DPBB" / "hourly_results.csv")["price_DKK_per_kWh"].to_numpy()
+        q2_x = pd.read_csv(RESULTS_DIR / "Q2" / args.community / args.day / "DPBB" / "hourly_results.csv")["price_DKK_per_kWh"].to_numpy()
         warm_start(com, scen, model, q2_x)
 
         model.update()
@@ -976,7 +975,7 @@ def main() -> None:
         model.Params.MIPGap = 1e-4
         model.optimize()
         r = extract_stochastic_result(model, v)
-        q2_dir = RESULTS_DIR / args.community / args.day / "Q2" / "DPBB"
+        q2_dir = RESULTS_DIR / "Q2" / args.community / args.day / "DPBB"
         q2_prices = pd.read_csv(q2_dir / "hourly_results.csv")["price_DKK_per_kWh"].to_numpy()
         q2 = pd.read_csv(q2_dir / "summary.csv").iloc[0]
         print("SDP with 1 scenario, cost:", r["expected_cost"], "| gap", model.MIPGap)
@@ -989,7 +988,7 @@ def main() -> None:
         with open(save_dir / "scenarios.pkl", "rb") as f:
             S = pickle.load(f)
         if args.tag in ("DP0", "DPBB"):
-            x = pd.read_csv(RESULTS_DIR / args.community / args.day / "Q2" / args.tag / "hourly_results.csv")["price_DKK_per_kWh"].to_numpy()
+            x = pd.read_csv(RESULTS_DIR / "Q2" / args.community / args.day / args.tag / "hourly_results.csv")["price_DKK_per_kWh"].to_numpy()
         else:
             x = pd.read_csv(save_dir / f"sdp_prices_{args.tag}.csv")["price_DKK_per_kWh"].to_numpy()
         bR, bI, _, _ = solve_q1_benchmarks(com)
@@ -1007,7 +1006,7 @@ def main() -> None:
             "2 real scenarios": S5[:2],
             "3 real scenarios": S5[:3],
         }
-        q2_x = pd.read_csv(RESULTS_DIR / args.community / args.day / "Q2" / "DPBB" / "hourly_results.csv")["price_DKK_per_kWh"].to_numpy()
+        q2_x = pd.read_csv(RESULTS_DIR / "Q2" / args.community / args.day / "DPBB" / "hourly_results.csv")["price_DKK_per_kWh"].to_numpy()
         for name, sc in tests.items():
             sc = [{**s, "probability": 1.0 / len(sc)} for s in sc]
             m, v = build_stochastic_pricing_problem(com, sc, requirements="none")
@@ -1030,4 +1029,4 @@ if __name__ == "__main__":
 # Run Q1: python main.py --community base --day d1 --Q1 
 # Run Q2: python main.py --community base --day d1 --Q2 DP0
 # Run Q3: python main.py --community base --day d1 --Q3 scenarios
-#python main.py --community base --day d1 --Q3 sdp --N 5 --req BB 
+#python main.py --community base --day d1 --Q3 sdp --N 5 --req BB
