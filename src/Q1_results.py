@@ -90,7 +90,7 @@ def collect_model_results(model, model_name, community):
     }
 
 
-def plot_hourly_imports_exports(results, save_dir):
+def plot_hourly_imports_exports(results, save_dir, community):
     "Hourly imports and exports for all three models"
 
     fig, axes = plt.subplots(2, 1, figsize=(12, 8), sharex=True)
@@ -99,7 +99,28 @@ def plot_hourly_imports_exports(results, save_dir):
         c = MODEL_COLORS[result["name"]]
         axes[0].plot(result["hours"], result["imports"], marker="o", markersize=3, color=c,  label=result["name"])
         axes[1].plot(result["hours"], result["exports"], marker="o", markersize=3, color=c, label=result["name"])
-
+    
+    hours = results[0]["hours"]
+    axes[0].plot(
+    hours,
+    community.contract.capacity_limit_kW,
+    color="red",
+    linestyle="--",
+    linewidth=1.5,
+    label="Grid capacity cap"
+    )
+    reference_load = np.sum(
+        [member.reference_load for member in community.members],
+        axis=0,
+    )
+    axes[0].plot(
+        hours,
+        reference_load,
+        color="black",
+        linestyle="--",
+        linewidth=1.5,
+        label="Reference load",
+    )
     axes[0].set_title("Hourly community grid imports")
     axes[0].set_ylabel("Import (kWh)")
     axes[0].legend()
@@ -195,9 +216,9 @@ def plot_Q1_sensitivity_manual(save_dir):
 
     plt.figure(figsize=(8, 5))
 
-    plt.plot(beta_values, profit_R, marker='v', color=MODEL_R_COLOR, label='Base (R)')
-    plt.plot(beta_values, profit_I, marker='o', color=MODEL_I_COLOR, label='Individual contract (I)')
-    plt.plot(beta_values, profit_C, marker='s', color=MODEL_C_COLOR, label='Community contract (C)')
+    plt.plot(beta_values, profit_R, marker='v', color=MODEL_R_COLOR, label='Model R')
+    plt.plot(beta_values, profit_I, marker='o', color=MODEL_I_COLOR, label='Model I')
+    plt.plot(beta_values, profit_C, marker='s', color=MODEL_C_COLOR, label='Model C')
 
     plt.xlabel(r'$\beta^{DSO}$')
     plt.ylabel('Objective (DKK)')
@@ -218,8 +239,8 @@ def plot_Q1_sensitivity_manual(save_dir):
     plt.figure(figsize=(8, 5))
 
     #plt.plot(beta_values, load_dev_R, marker='v', label='Base (R)')
-    plt.plot(beta_values, load_dev_I, marker='o', color=MODEL_I_COLOR, label='Individual contract (I)')
-    plt.plot(beta_values, load_dev_C, marker='s', color=MODEL_C_COLOR, label='Community contract (C)')
+    plt.plot(beta_values, load_dev_I, marker='o', color=MODEL_I_COLOR, label='Model I')
+    plt.plot(beta_values, load_dev_C, marker='s', color=MODEL_C_COLOR, label='Model C')
 
     plt.xlabel(r'$\beta^{DSO}$')
     plt.ylabel('Load Deviation (kWh)')

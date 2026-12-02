@@ -199,7 +199,6 @@ def summarize(df):
         "mean members violating IR": df["n_ir_violations"].mean(),
     }
 
-
 def extract_stochastic_result(model, v):
     """Extract prices and per-scenario results after optimize() found a feasible solution.
 
