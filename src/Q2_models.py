@@ -19,6 +19,8 @@ from dataclasses import dataclass
 from typing import Mapping
 
 import numpy as np
+import matplotlib.pyplot as plt
+from pathlib import Path
 import gurobipy as gp
 from gurobipy import GRB
 from src.config import END_OF_DAY_CHARGE
@@ -780,3 +782,90 @@ def individual_ir_metrics(result, benchmark_R, benchmark_I):
             v > 1e-5 for v in violations.values()
         ),
     }
+
+def plot_DP0_vs_C_prices(model_C, pricing_result, output_path):
+    """
+    Plot Model C dual prices against DP0 posted prices.
+
+    model_C:
+        Solved ModelC instance from Q1_models.py.
+
+    pricing_result:
+        PricingResult from a solved DP0 model.
+
+    output_path:
+        Path where the PNG figure should be saved.
+    """
+
+    # Model C dual prices, already extracted by ModelC.solve()
+    lambda_C = model_C.duals["lambda"].to_numpy()
+
+    # DP0 posted prices, already extracted from the solved model
+    x_DP0 = pricing_result.prices_DKK_per_kWh
+
+    if len(lambda_C) != len(x_DP0):
+        raise ValueError(
+            "Model C and DP0 have different time horizons."
+        )
+
+    hours = np.arange(len(x_DP0))
+
+    fig, ax = plt.subplots(figsize=(11, 5))
+
+    ax.step(
+        hours,
+        lambda_C,
+        where="mid",
+        linewidth=2,
+        label=r"Model C: dual price $\lambda_t$",
+    )
+
+    ax.step(
+        hours,
+        x_DP0,
+        where="mid",
+        linewidth=2,
+        linestyle="--",
+        label=r"Model DP0: posted price $x_t$",
+    )
+
+    ax.set_xlabel("Hour", fontsize=13)
+    ax.set_ylabel("Price [DKK/kWh]", fontsize=13)
+    ax.set_title(
+        "Centralized dual prices vs. dynamic posted prices",
+        fontsize=15,
+    )
+
+    ax.set_xticks(hours)
+    ax.tick_params(axis="both", labelsize=11)
+    ax.grid(alpha=0.3)
+    ax.legend(fontsize=12)
+
+    fig.tight_layout()
+
+    # Save the figure
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    fig.savefig(
+        output_path,
+        dpi=300,
+        bbox_inches="tight",
+    )
+
+    plt.close(fig)
+
+    # Optional numerical comparison
+    difference = np.abs(lambda_C - x_DP0)
+
+    print(f"\nPrice comparison saved to: {output_path}")
+    print(
+        f"Maximum price difference: "
+        f"{np.max(difference):.6f} DKK/kWh"
+    )
+    print(
+        f"Matching hours: "
+        f"{np.sum(difference < 1e-5)} out of {len(hours)}"
+    )
+
+    return output_path

@@ -32,13 +32,14 @@ from src.Q2_models import (
     community_metrics,
     validate_payments,
     individual_ir_metrics,
+    plot_DP0_vs_C_prices,
 )
 from src.Q3_models import make_scenarios, build_stochastic_pricing_problem
 from src.Q3_results import check_scenarios, check_daily_minimum, check_indices, evaluate_prices, summarize, extract_stochastic_result  
 
 RESULTS_DIR = Path(__file__).resolve().parent / "results"
 
-def solve_q1_benchmarks(com):
+def solve_q1_benchmarks(com, return_model_C=False):
     """Solve Q1 models and return per-member R and I costs,
     along with the centralized Model C benchmark."""
 
@@ -74,6 +75,9 @@ def solve_q1_benchmarks(com):
     # Centralized benchmark for efficiency comparisons.
     objective_C = models["C"].m.ObjVal
 
+    if return_model_C:
+        return benchmark_R, benchmark_I, objective_C, costs, models["C"]
+    
     return benchmark_R, benchmark_I, objective_C, costs
 
 def run_all_q2_scenarios(com, save_dir):
@@ -92,8 +96,8 @@ def run_all_q2_scenarios(com, save_dir):
     # -------------------------------------------
     # 1. Solve Q1 benchmarks once
     # -------------------------------------------
-    benchmark_R, benchmark_I, objective_C, costs = (
-        solve_q1_benchmarks(com)
+    benchmark_R, benchmark_I, objective_C, costs, model_C = (
+        solve_q1_benchmarks(com, return_model_C=True)
     )
 
     costs.to_csv(
@@ -200,57 +204,6 @@ def run_all_q2_scenarios(com, save_dir):
         lex_info = None
         lex_completed = True
         lex_error = None
-        """
-        try:
-            if ir_soft:
-                lex_info = solve_lexicographic_ir(
-                    model,
-                    variables,
-                    ir_tolerance=1e-5,
-                    mip_gap=1e-5,
-                )
-            else:
-                model.optimize()
-
-        except RuntimeError as exc:
-            lex_completed = False
-            lex_error = str(exc)
-
-            print(
-                f"{label}: lexicographic optimization "
-                f"not completed: {exc}"
-            )
-
-        # Preserve solver diagnostics.
-        row["Lexicographic completed"] = (
-            lex_completed if ir_soft else None
-        )
-        row["Solver message"] = lex_error
-
-        # For an incomplete lexicographic run, record
-        # the Stage 1 incumbent separately.
-        if ir_soft and not lex_completed and model.SolCount > 0:
-
-            total_slack = sum(
-                var.X
-                for var in variables["ir_slack"].values()
-            )
-
-            row["Stage 1 incumbent IR slack (DKK)"] = (
-                total_slack
-            )
-            row["Stage 1 best bound (DKK)"] = model.ObjBound
-
-            print(
-                f"Stage 1 incumbent slack: "
-                f"{total_slack:.3f} DKK"
-            )
-            print(
-                f"Stage 1 best bound: "
-                f"{model.ObjBound:.3f} DKK"
-            )
-
-        """
 
         try:
             if ir_soft:
@@ -345,6 +298,15 @@ def run_all_q2_scenarios(com, save_dir):
             result = extract_pricing_result(
                 model, variables
             )
+
+            if label == "DP0":
+                plot_DP0_vs_C_prices(
+                    model_C,
+                    result,
+                    output_path=(
+                        scenario_dir / "DP0_vs_C_prices.png"
+                    ),
+                )
 
             if label == "DPBB":
                 dpbb_start = {
@@ -656,9 +618,15 @@ def main() -> None:
         print(f"\n--- Running Model {args.Q2} ---")
 
         # Solve Q1 to obtain the member-level benchmarks.
-        benchmark_R, benchmark_I, objective_C, costs = (
-            solve_q1_benchmarks(com)
-        )
+        if args.Q2 == "DP0":
+            benchmark_R, benchmark_I, objective_C, costs, model_C = (
+                solve_q1_benchmarks(com, return_model_C=True)
+            )
+        else:
+            benchmark_R, benchmark_I, objective_C, costs = (
+                solve_q1_benchmarks(com)
+            )
+            model_C = None
 
         ir_soft = (
             args.Q2 == "DPBBIR"
@@ -692,6 +660,23 @@ def main() -> None:
                 model,
                 variables
             )
+
+            # Generate DP0 vs. Model C price comparison
+            if args.Q2 == "DP0" and model_C is not None:
+
+                plot_dir = (
+                    RESULTS_DIR
+                    / args.community
+                    / args.day
+                    / "Q2"
+                    / "DP0"
+                )
+
+                plot_DP0_vs_C_prices(
+                    model_C,
+                    result,
+                    output_path=plot_dir / "DP0_vs_C_prices.png",
+                )
 
             metrics = community_metrics(
                 result,
