@@ -28,3 +28,32 @@ SENSITIVITY_Q1_BETA_PAIR = ("Q1_S_beta_0.75", "Q1_S_beta_1.0")   # (a, b) -> plo
 SEED_IN, SEED_OUT = 1, 2 # two different seeds, so the in-sample and out-of-sample sets are independent.
 CVAR_WEIGHT = 0.5
 CVAR_ALPHA = 0.2
+
+
+
+# ============================================================
+# SETTINGS for Q3 sensitivity analysis
+# ============================================================
+
+
+
+# Investigation 1: Scenario count
+N_VALUES = [2, 3, 4, 5, 10]
+TIME_LIMIT_SCENARIO = 300
+
+# Investigation 2: Risk aversion
+N_RISK = 3
+WEIGHTS = [0, .25, .5, .75, 1]
+TIME_LIMIT_RISK = 600
+
+# Investigation 3: Chance constraints
+N_CHANCE = 3
+EPSILONS = [0, 1/3, 2/3, 1]
+TIME_LIMIT_CHANCE = 5400
+
+# Common settings
+ALPHA = .2
+SEED_IN_sens, SEED_OUT_sens = 42, 43
+EVAL_LIMIT = 5
+MIP_GAP = 0.02
+TOL = 1e-5
