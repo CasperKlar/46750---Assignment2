@@ -38,11 +38,7 @@ def make_scenarios(save_dir,SEED_IN, SEED_OUT ):
     # 10 in-sample scenarios, same seed. Needed for the scenario-count study                                               
     ins10  = sg.draw_preference_scenarios(app, par, rules, n=10,  seed=SEED_IN)
     # 100 out-of-sample scenarios, different seed: used only to test the prices,                                               
-<<<<<<< HEAD
     out100 = sg.draw_preference_scenarios(app, par, rules, n=5, seed=SEED_OUT)
-=======
-    out100 = sg.draw_preference_scenarios(app, par, rules, n=3, seed=SEED_OUT)
->>>>>>> origin/main
 
     # save results
     with open(f"{save_dir}/scenarios.pkl", "wb") as f: 
