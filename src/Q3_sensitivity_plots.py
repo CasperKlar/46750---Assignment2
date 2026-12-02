@@ -47,7 +47,6 @@ def grid(ax, axis='both'):
 def runtime_bars(ax, df, positions, scale=1):
     feasible, optimal = solver_status(df)
     runtime = numeric(df, 'runtime_s') / scale
-    gap = numeric(df, 'mip_gap') * 100
     groups = [(feasible & optimal, 'Within MIP tolerance', 'tab:blue', ''),
               (feasible & ~optimal, 'Feasible, not certified', 'tab:orange', ''),
               (~feasible, 'No feasible solution found', '0.75', '//')]
@@ -55,10 +54,6 @@ def runtime_bars(ax, df, positions, scale=1):
         if mask.any():
             ax.bar(positions[mask], runtime[mask], width=.55, color=color,
                    hatch=hatch, edgecolor='0.35', label=label)
-    for x, t, g, f in zip(positions, runtime, gap, feasible):
-        if f and np.isfinite(t) and np.isfinite(g):
-            ax.annotate(f'{g:.2f}% gap', (x, t), xytext=(0, 5),
-                        textcoords='offset points', ha='center', fontsize=10)
     valid = runtime[np.isfinite(runtime)]
     if valid.size:
         ax.set_ylim(0, max(1, valid.max()) * 1.24)

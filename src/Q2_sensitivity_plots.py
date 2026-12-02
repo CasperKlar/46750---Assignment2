@@ -194,7 +194,10 @@ def plot_community_cost(df):
     )
 
     ax.set_ylabel("Community cost [DKK]")
-    ax.legend()
+    ax.legend(
+    title=r"$\bf{Model:}$",
+    title_fontsize=11,
+    )
 
     save_plot(fig, "Q2_community_cost.png")
 
@@ -219,7 +222,10 @@ def plot_efficiency_loss(df):
     )
 
     ax.set_ylabel("Efficiency loss [DKK]")
-    ax.legend()
+    ax.legend(
+    title=r"$\bf{Model:}$",
+    title_fontsize=11,
+    )   
 
     save_plot(fig, "Q2_efficiency_loss.png")
 
@@ -237,7 +243,10 @@ def plot_total_ir_violation(df):
     )
 
     ax.set_ylabel("Total IR violation [DKK]")
-    ax.legend()
+    ax.legend(
+    title=r"$\bf{Model:}$",
+    title_fontsize=11,
+    )
 
     save_plot(fig, "Q2_total_IR_violation.png")
 
@@ -263,7 +272,10 @@ def plot_members_violating_ir(df):
             np.arange(0, int(max_members) + 2, 2)
         )
 
-    ax.legend()
+    ax.legend(
+        title=r"$\bf{Model:}$",
+        title_fontsize=11,
+    )
 
     save_plot(fig, "Q2_members_violating_IR.png")
 
@@ -535,7 +547,10 @@ def plot_peak_import(df):
     )
 
     ax.set_ylabel("Peak import [kW]")
-    ax.legend()
+    ax.legend(
+        title=r"$\bf{Model:}$",
+        title_fontsize=11,
+    )
 
     save_plot(fig, "Q2_peak_import.png")
 
@@ -560,7 +575,10 @@ def plot_cap_exceedance(df):
     )
 
     ax.set_ylabel("Total cap exceedance [kWh]")
-    ax.legend()
+    ax.legend(
+    title=r"$\bf{Model:}$",
+    title_fontsize=11,
+    )
 
     save_plot(fig, "Q2_cap_exceedance.png")
 

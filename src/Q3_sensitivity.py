@@ -17,38 +17,30 @@ from src.Q3_models import (
     cvar_of
 )
 from src.Q2_models import build_pricing_problem
-
+from src.config import (
+    N_VALUES,
+    TIME_LIMIT_SCENARIO,
+    N_RISK,
+    WEIGHTS,
+    TIME_LIMIT_RISK,
+    N_CHANCE,
+    EPSILONS,
+    TIME_LIMIT_CHANCE,
+    ALPHA,
+    SEED_IN_sens,
+    SEED_OUT_sens,
+    EVAL_LIMIT,
+    MIP_GAP,
+    TOL)
 
 # ============================================================
-# SETTINGS
+# SETTING
 # ============================================================
 
 ROOT = (
     Path(__file__).resolve().parents[1]
     / 'results' / 'Q3' / 'base' / 'd1' / 'sensitivity'
 )
-
-# Investigation 1: Scenario count
-N_VALUES = [2, 3, 4, 5, 10]
-TIME_LIMIT_SCENARIO = 300
-
-# Investigation 2: Risk aversion
-N_RISK = 3
-WEIGHTS = [0, .25, .5, .75, 1]
-TIME_LIMIT_RISK = 600
-
-# Investigation 3: Chance constraints
-N_CHANCE = 3
-EPSILONS = [0, 1/3, 2/3, 1]
-TIME_LIMIT_CHANCE = 5400
-
-# Common settings
-ALPHA = .2
-SEED_IN, SEED_OUT = 42, 43
-EVAL_LIMIT = 5
-MIP_GAP = 0.02
-TOL = 1e-5
-
 
 # ============================================================
 # SCENARIO GENERATION
@@ -59,12 +51,12 @@ def scenarios():
     path = ROOT / 'scenarios.pkl'
 
     if not path.exists():
-        make_scenarios(ROOT, SEED_IN, SEED_OUT)
+        make_scenarios(ROOT, SEED_IN_sens, SEED_OUT_sens)
 
     with path.open('rb') as f:
         data = pickle.load(f)
 
-    if data['seeds'] != {'in': SEED_IN, 'out': SEED_OUT}:
+    if data['seeds'] != {'in': SEED_IN_sens, 'out': SEED_OUT_sens}:
         raise ValueError(
             'Saved scenario seeds differ from settings; '
             'use a fresh output directory.'
@@ -245,7 +237,7 @@ def run_case(com, pool, out, n, w, eps, folder, time_limit):
         weight=w,
         epsilon=eps,
         alpha=ALPHA,
-        seed_in=SEED_IN,
+        seed_in=SEED_IN_sens,
         seed_out=SEED_OUT,
         time_limit_s=time_limit
     )
