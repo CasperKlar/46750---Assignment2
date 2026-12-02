@@ -406,3 +406,101 @@ def print_settlement_summary(df, model_r, model_i, model_c, save_path=None):
     print("\n" + text)
     if save_path is not None:
         save_path.write_text(text, encoding="utf-8")
+
+def plot_member_costs_CvsR(filepath:str, filename = "member_costs.png"):
+    """Plot the benefit of the community contract (model C) vs no contract (model R) for each member archetype."""
+    # Load data
+    df = pd.read_csv(filepath)
+
+    # Define the order of consumers
+    member_order = [
+        ["C1", "C1_B", "C1_PV", "C1_PVB"],
+        ["C2", "C2_B", "C2_PV", "C2_PVB"],
+        ["C3", "C3_B", "C3_PV", "C3_PVB"],
+        ["C4", "C4_B", "C4_PV", "C4_PVB"]
+    ]
+
+    # Extract savings relative to Model R
+    df = df.set_index("member")
+
+    data = np.array([
+        [df.loc[member, "Delta_R"] for member in row]
+        for row in member_order
+    ])
+
+    # Axis labels
+    x_labels = [
+        "Load only",
+        "Battery only",
+        "PV only",
+        "PV + battery"
+    ]
+
+    y_labels = [
+        r"C1 ($c^L$=0.25)",
+        r"C2 ($c^L$=0.5)",
+        r"C3 ($c^L$=1.0)",
+        r"C4 ($c^L$=2.0)"
+    ]
+
+    # Symmetric colour scale centred at zero
+    vmax = np.abs(data).max()
+
+    # Create heatmap
+    fig, ax = plt.subplots(figsize=(8, 6))
+
+    im = ax.imshow(
+        data,
+        cmap="RdYlGn",
+        vmin=-vmax,
+        vmax=vmax,
+        aspect="equal"
+    )
+
+    # Set axis labels
+    ax.set_xticks(np.arange(len(x_labels)))
+    ax.set_yticks(np.arange(len(y_labels)))
+
+    ax.set_xticklabels(
+        x_labels,
+        rotation=20,
+        ha="right",
+        fontsize=13
+    )
+
+    ax.set_yticklabels(y_labels, fontsize=13)
+
+    # Annotate each cell
+    for i in range(data.shape[0]):
+        for j in range(data.shape[1]):
+            ax.text(
+                j, i,
+                f"{data[i, j]:+.1f}",
+                ha="center",
+                va="center",
+                color="black",
+                fontsize=13
+            )
+
+    # Colour bar
+    cbar = fig.colorbar(
+        im, ax=ax,
+        fraction=0.046,
+        pad=0.08
+    )
+
+    cbar.set_label(r"$\Delta_R$ [DKK]", fontsize=13)
+    cbar.set_ticks([-20, -10, 0, 10, 20])
+    cbar.ax.tick_params(labelsize=12)
+
+    plt.tight_layout()
+
+    # Save high-resolution figure
+    plt.savefig(
+    Path(filepath).parent / filename,
+    dpi=300,
+    bbox_inches="tight"
+    )
+
+    plt.close(fig)
+

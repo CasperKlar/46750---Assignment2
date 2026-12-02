@@ -24,7 +24,7 @@ from src.Q1_models import ModelI, ModelR, ModelC
 from src.Q1_results import (collect_model_results, plot_hourly_imports_exports, plot_imports_vs_capacity,
                             print_summary_table, plot_Q1_sensitivity_manual,
                             save_hourly_flows, plot_hourly_flow_difference, plot_duals,
-                            member_costs, print_settlement_summary)
+                            member_costs, print_settlement_summary, plot_member_costs_CvsR)
 from src.Q2_models import (
     build_pricing_problem,
     extract_pricing_result,
@@ -589,6 +589,7 @@ def main() -> None:
             if all(k in models for k in ("R", "I", "C")):
                 table = member_costs(models["R"], models["I"], models["C"])
                 table.to_csv(save_dir / "member_costs.csv", index=False)
+                plot_member_costs_CvsR(save_dir/"member_costs.csv", "member_costs.png")
                 print_settlement_summary(table, models["R"], models["I"], models["C"],
                                          save_path=save_dir / "settlement_summary.txt")
 
@@ -756,7 +757,7 @@ def main() -> None:
             check_indices(joint, com, seed)      
 
     if args.Q3 == "evaluate_ev":
-            print("\n--- Q3 step 1: test the DP0 prices on the scenarios ---")
+            print("\n--- Q3 step 1: test the DPBB prices on the scenarios ---")
             q2_dir = RESULTS_DIR / "Q2" / args.community / args.day
             save_dir = RESULTS_DIR / "Q3" / args.community / args.day
 
