@@ -127,6 +127,70 @@ member (model I) as the assignment defines them. The notation of the assignment 
 member index; the community's import and export at the connection point are P_imp_t and P_exp_t, the cap
 is P_DSO_t (`capacity_limit_kW`).
 
+### 3.1 Commands for the results
+
+Run commands from the repository root.
+
+**Question 1**
+```bash
+python main.py --community base --day d1 --Q1
+```
+Runs models R, I, and C and saves the tables and plots under `results/Q1/base/d1/`.
+
+**Question 2**
+```bash
+python main.py --community base --day d1 --Q2 DP0
+python main.py --community base --day d1 --Q2 DPBB
+python main.py --community base --day d1 --Q2 DPBBIR --ir-mode hard
+python main.py --community base --day d1 --Q2 DPBBIR --ir-mode lexicographic
+python main.py --community base --day d1 --Q2-all
+```
+Runs one DP variant or all variants and their comparison; `--Q2-all` saves `q2_comparison.csv` under `results/Q2/base/d1/`.
+
+```bash
+python -m src.Q2_sensitivity
+python -m src.Q2_sensitivity_plots
+```
+Runs and plots the grid-capacity sensitivity; results are under `results/Q2/base/d1/sensitivity/`.
+
+**Question 3**
+```bash
+python main.py --community base --day d1 --Q3 scenarios
+python main.py --community base --day d1 --Q3 sdp_rn --N 5 --req BB
+python main.py --community base --day d1 --Q3 sdp_rn --N 10 --req BB
+python main.py --community base --day d1 --Q3 sdp_cvar --N 5 --req BB
+python main.py --community base --day d1 --Q3 sdp_cvar --N 10 --req BB
+python main.py --community base --day d1 --Q3 sdp_cc --N 5 --req BB --epsilon 0.2
+python main.py --community base --day d1 --Q3 sdp_cc --N 10 --req BB --epsilon 0.2
+python main.py --community base --day d1 --Q3 evaluate_ev --tag DP0
+python main.py --community base --day d1 --Q3 validate
+python main.py --community base --day d1 --Q3 oos --tag DPBB
+python main.py --community base --day d1 --Q3 oos --tag Q3_N5_rn_BB
+python main.py --community base --day d1 --Q3 scale
+```
+Generates scenarios, runs stochastic models, and evaluates fixed or saved price vectors. Stochastic and out-of-sample outputs are saved under `results/Q3/base/d1/`.
+
+```bash
+python run_q3_all.py
+python run_q3_all.py --force
+```
+Runs the main Q3 RN, CVaR, chance-constrained, and baseline experiments. `--force` reruns completed experiments.
+
+```bash
+python -m src.Q3_sensitivity --study all
+python -m src.Q3_sensitivity --study scenario_count
+python -m src.Q3_sensitivity --study risk_aversion
+python -m src.Q3_sensitivity --study chance_constraint
+python -m src.Q3_sensitivity --smoke-test
+python -m src.Q3_sensitivity_plots
+```
+Runs and plots the additional Q3 sensitivity studies; summaries and plots are under `results/Q3/base/d1/sensitivity/`.
+
+**Manual sensitivity settings.** Some sensitivity studies require manual edits rather than command-line options:
+- In Question 1, change `tariff_discount_ratio` in `data/dso_contract_params.json`, set the matching folder name in `SENSITIVITY_Q1_BETA` and optionally `SENSITIVITY_Q1_BETA_PAIR` in `src/config.py`, then rerun `--Q1` for each beta. Update the hand-entered arrays and beta values in `plot_Q1_sensitivity_manual()` in `src/Q1_results.py` before plotting the sensitivity figures.
+- In Question 2, edit `COMMUNITY`, `DAY`, and `CAP_MULTIPLIERS` in `src/Q2_sensitivity.py` when changing the sensitivity case.
+- In Question 3, edit `src/config.py` for N values, weights, epsilon values, seeds, time limits, and MIP gap; edit `data/preference_uncertainty_params.json` or use `sg.set_rule(...)` for uncertainty distributions.
+
 ## 4. Input data
 
 All input data lives in `data/`, in the conventions of Assignment 1: every field name carries its unit
